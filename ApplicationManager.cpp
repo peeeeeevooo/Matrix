@@ -6,11 +6,11 @@
 #include <ctime>
 #include <thread>
 
-ApplicationManager::ApplicationManager(int frequency, int speed, int length, char epilepsyMode)
-    : frequency(frequency),
-      speed(speed),
-      length(length),
-      epilepsyMode(epilepsyMode)
+ApplicationManager::ApplicationManager(int frequency, int speed, int length,
+                                       char epilepsyMode, int explosionProbability,
+                                       int minRadius, int maxRadius)
+    : frequency(frequency), speed(speed), length(length), epilepsyMode(epilepsyMode),
+      explosionProbability(explosionProbability), minRadius(minRadius), maxRadius(maxRadius)
 {
     std::srand(static_cast<unsigned int>(std::time(nullptr)));
 }
@@ -19,13 +19,16 @@ void ApplicationManager::run()
 {
     Console::clearScreen();
 
-    auto startTime = std::chrono::steady_clock::now();
+    const int consoleWidth = Console::getWidth();
+    const int consoleHeight = Console::getHeight();
+    const auto startTime = std::chrono::steady_clock::now();
     int nextSecond = 0;
 
     while (true)
     {
         auto now = std::chrono::steady_clock::now();
-        int currentTimeMs = static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(now - startTime).count());
+        int currentTimeMs = static_cast<int>(
+            std::chrono::duration_cast<std::chrono::milliseconds>(now - startTime).count());
 
         while (currentTimeMs >= nextSecond)
         {
@@ -33,19 +36,44 @@ void ApplicationManager::run()
             nextSecond += 1000;
         }
 
-        for (auto it = lines.begin(); it != lines.end(); )
+        for (auto it = lines.begin(); it != lines.end();)
         {
             Line* line = it->get();
 
             if (line->tryMove(currentTimeMs))
             {
-                renderNewCharacter(line);
-                clearRemovedCharacter(line);
+                line->draw();
+
+                if (!line->isEmpty() && std::rand() % 1000 < explosionProbability)
+                {
+                    explosions.push_back(std::make_unique<Explosion>(
+                        line->getX(), line->getHeadY(), minRadius, maxRadius,
+                        consoleWidth, consoleHeight, currentTimeMs));
+                    line->shrinkByOne();
+                }
             }
 
-            if (isLineFinished(line))
+            if (isLineFinished(line) || line->isEmpty())
             {
+                line->erase();
                 it = lines.erase(it);
+            }
+            else
+            {
+                ++it;
+            }
+        }
+
+        for (auto it = explosions.begin(); it != explosions.end();)
+        {
+            Explosion* explosion = it->get();
+            if (explosion->update(currentTimeMs))
+                explosion->draw();
+
+            if (explosion->isFinished())
+            {
+                explosion->erase();
+                it = explosions.erase(it);
             }
             else
             {
@@ -63,53 +91,17 @@ void ApplicationManager::generateLines(int secondStart)
 
     for (int i = 0; i < frequency; ++i)
     {
-        int offset = std::rand() % 1000;      
+        int offset = std::rand() % 1000;
         int startTime = secondStart + offset;
-
-        int y = 0;
-        if (consoleHeight > 2)
-        {
-            y = std::rand() % (consoleHeight - 1);
-        }
-
-        int x = -length;                      
+        int y = consoleHeight > 2 ? std::rand() % (consoleHeight - 1) : 0;
+        int x = -length;
 
         lines.push_back(std::make_unique<Line>(
-            length, x, y, epilepsyMode, consoleHeight, speed, startTime
-        ));
-    }
-}
-
-void ApplicationManager::renderNewCharacter(Line* line)
-{
-    int x = line->getNewCharacterX();
-    int y = line->getNewCharacterY();
-    int width = Console::getWidth();
-    int height = Console::getHeight();
-
-    if (x >= 0 && x < width && y >= 0 && y < height)
-    {
-        Console::setCursorPosition(x, y);
-        Console::writeCharacter(line->getNewCharacter());
-    }
-}
-
-void ApplicationManager::clearRemovedCharacter(Line* line)
-{
-    if (!line->hasRemovedCharacter()) return;
-
-    int x = line->getRemovedCharacterX();
-    int y = line->getRemovedCharacterY();
-    int width = Console::getWidth();
-    int height = Console::getHeight();
-
-    if (x >= 0 && x < width && y >= 0 && y < height)
-    {
-        Console::clearCharacter(x, y);
+            length, x, y, epilepsyMode, consoleHeight, speed, startTime));
     }
 }
 
 bool ApplicationManager::isLineFinished(const Line* line) const
 {
-    return line->getX() - length >= Console::getWidth();
+    return line->getX() - line->getLength() >= Console::getWidth();
 }

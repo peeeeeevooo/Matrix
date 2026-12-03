@@ -1,25 +1,23 @@
 #pragma once
 
-#include <deque>
+#include "Figure.h"
 #include "Character.h"
 
-class Line
+#include <deque>
+
+class Line : public Figure
 {
 public:
-    Line(
-        int length,
-        int x,
-        int y,
-        char epilepsyMode,
-        int consoleHeight,
-        int speed,
-        int startTime
-    );
+    Line(int length, int x, int y, char epilepsyMode, int consoleHeight,
+         int speed, int startTime);
 
     bool tryMove(int currentTimeMs);
+    void shrinkByOne();
 
     int getX() const;
     int getY() const;
+    int getHeadY() const;
+    int getLength() const;
 
     const Character& getNewCharacter() const;
     int getNewCharacterX() const;
@@ -29,6 +27,10 @@ public:
     int getRemovedCharacterX() const;
     int getRemovedCharacterY() const;
 
+    bool isEmpty() const;
+    void draw() const override;
+    void erase() const override;
+
 private:
     void move();
     Character createCharacter() const;
@@ -37,18 +39,16 @@ private:
     int length;
     int x;
     int y;
-
     char epilepsyMode;
     int consoleHeight;
-
     std::deque<Character> characters;
 
     bool characterRemoved;
     int removedCharacterX;
     int removedCharacterY;
 
-    int speed;    
-    int startTime;    
-    int nextMoveTime;  
-    bool started;       
+    int speed;
+    int startTime;
+    int nextMoveTime;
+    bool started;
 };

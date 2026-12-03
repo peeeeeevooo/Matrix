@@ -1,26 +1,30 @@
 #pragma once
 
+#include "Line.h"
+#include "Explosion.h"
+
 #include <memory>
 #include <vector>
-#include "Line.h"
 
 class ApplicationManager
 {
 public:
-    ApplicationManager(int frequency, int speed, int length, char epilepsyMode);
-
+    ApplicationManager(int frequency, int speed, int length, char epilepsyMode,
+                       int explosionProbability, int minRadius, int maxRadius);
     void run();
 
 private:
     void generateLines(int secondStart);
-    void renderNewCharacter(Line* line);
-    void clearRemovedCharacter(Line* line);
     bool isLineFinished(const Line* line) const;
 
     int frequency;
     int speed;
     int length;
     char epilepsyMode;
+    int explosionProbability;
+    int minRadius;
+    int maxRadius;
 
     std::vector<std::unique_ptr<Line>> lines;
+    std::vector<std::unique_ptr<Explosion>> explosions;
 };
