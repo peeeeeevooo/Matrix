@@ -99,7 +99,6 @@ void ApplicationManager::generateLines(int secondStart)
         startTimes.addBack(secondStart + offset);
     }
 
-    // Создаём линии, используя сохранённые временные отметки.
     for (std::size_t index = 0; index < startTimes.size(); ++index)
     {
         int y = consoleHeight > 2 ? std::rand() % (consoleHeight - 1) : 0;
