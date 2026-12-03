@@ -15,7 +15,6 @@ class Character
 {
 public:
     Character(char symbol, CharacterColor color);
-
     char getSymbol() const;
     CharacterColor getColor() const;
 

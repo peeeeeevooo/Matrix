@@ -2,8 +2,7 @@
 
 #include "Figure.h"
 #include "Character.h"
-
-#include <deque>
+#include "LinkedList.h"
 
 class Line : public Figure
 {
@@ -41,7 +40,7 @@ private:
     int y;
     char epilepsyMode;
     int consoleHeight;
-    std::deque<Character> characters;
+    LinkedList<Character> characters;
 
     bool characterRemoved;
     int removedCharacterX;

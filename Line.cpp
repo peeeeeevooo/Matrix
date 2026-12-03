@@ -36,13 +36,13 @@ void Line::move()
 {
     ++x;
     characterRemoved = false;
-    characters.push_front(createCharacter());
+    characters.insertAt(0, createCharacter());
 
     if (static_cast<int>(characters.size()) > length)
     {
         removedCharacterX = x - length;
         removedCharacterY = getCharacterY(removedCharacterX);
-        characters.pop_back();
+        characters.removeAt(characters.size() - 1);
         characterRemoved = true;
     }
 }
@@ -62,7 +62,7 @@ void Line::shrinkByOne()
         {
             Console::clearCharacter(tailX, tailY);
         }
-        characters.pop_back();
+        characters.removeAt(characters.size() - 1);
     }
 }
 

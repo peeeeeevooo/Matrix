@@ -2,8 +2,9 @@
 
 #include "Figure.h"
 #include "Character.h"
+#include "ArrayList.h"
 
-#include <vector>
+#include "LinkedList.h"
 
 class Explosion : public Figure
 {
@@ -11,7 +12,6 @@ public:
     Explosion(int centerX, int centerY, int minRadius, int maxRadius,
               int consoleWidth, int consoleHeight, int startTime);
 
-    // Возвращает true, если наступил момент отрисовать следующий этап.
     bool update(int currentTimeMs);
     bool isFinished() const;
 
@@ -39,5 +39,6 @@ private:
     int currentRadius;
     int nextStageTime;
     bool finished;
-    std::vector<Particle> particles;
+    ArrayList<int> stageTimes;
+    LinkedList<Particle> particles;
 };

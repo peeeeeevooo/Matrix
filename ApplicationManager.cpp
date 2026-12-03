@@ -1,5 +1,6 @@
 #include "ApplicationManager.h"
 #include "Console.h"
+#include "ArrayList.h"
 
 #include <chrono>
 #include <cstdlib>
@@ -36,9 +37,9 @@ void ApplicationManager::run()
             nextSecond += 1000;
         }
 
-        for (auto it = lines.begin(); it != lines.end();)
+        for (std::size_t index = 0; index < lines.size();)
         {
-            Line* line = it->get();
+            Line* line = lines.get(index).get();
 
             if (line->tryMove(currentTimeMs))
             {
@@ -46,7 +47,7 @@ void ApplicationManager::run()
 
                 if (!line->isEmpty() && std::rand() % 1000 < explosionProbability)
                 {
-                    explosions.push_back(std::make_unique<Explosion>(
+                    explosions.addBack(std::make_unique<Explosion>(
                         line->getX(), line->getHeadY(), minRadius, maxRadius,
                         consoleWidth, consoleHeight, currentTimeMs));
                     line->shrinkByOne();
@@ -56,28 +57,29 @@ void ApplicationManager::run()
             if (isLineFinished(line) || line->isEmpty())
             {
                 line->erase();
-                it = lines.erase(it);
+                lines.removeAt(index);
             }
             else
             {
-                ++it;
+                ++index;
             }
         }
 
-        for (auto it = explosions.begin(); it != explosions.end();)
+        for (std::size_t index = 0; index < explosions.size();)
         {
-            Explosion* explosion = it->get();
+            Explosion* explosion = explosions.get(index).get();
+
             if (explosion->update(currentTimeMs))
                 explosion->draw();
 
             if (explosion->isFinished())
             {
                 explosion->erase();
-                it = explosions.erase(it);
+                explosions.removeAt(index);
             }
             else
             {
-                ++it;
+                ++index;
             }
         }
 
@@ -88,16 +90,23 @@ void ApplicationManager::run()
 void ApplicationManager::generateLines(int secondStart)
 {
     int consoleHeight = Console::getHeight();
+    ArrayList<int> startTimes;
 
-    for (int i = 0; i < frequency; ++i)
+    // Сначала формируем временные отметки запуска линий в миллисекундах.
+    for (int index = 0; index < frequency; ++index)
     {
         int offset = std::rand() % 1000;
-        int startTime = secondStart + offset;
+        startTimes.addBack(secondStart + offset);
+    }
+
+    // Создаём линии, используя сохранённые временные отметки.
+    for (std::size_t index = 0; index < startTimes.size(); ++index)
+    {
         int y = consoleHeight > 2 ? std::rand() % (consoleHeight - 1) : 0;
         int x = -length;
 
-        lines.push_back(std::make_unique<Line>(
-            length, x, y, epilepsyMode, consoleHeight, speed, startTime));
+        lines.addBack(std::make_unique<Line>(
+            length, x, y, epilepsyMode, consoleHeight, speed, startTimes.get(index)));
     }
 }
 

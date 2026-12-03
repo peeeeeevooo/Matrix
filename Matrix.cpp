@@ -48,7 +48,7 @@ int main(int argc, char* argv[])
 
     if (argc == 2 && (std::string(argv[1]) == "--help" || std::string(argv[1]) == "/?"))
     {
-        std::cout << "Matrix - Laboratory Work #3: Explosion\n\n"
+        std::cout << "Matrix - Laboratory Work #4: Custom containers\n\n"
                   << "Usage:\n"
                   << "  Matrix.exe [frequency] [speed] [length] [Y/N] [probability] [minRadius] [maxRadius]\n\n"
                   << "Parameters:\n"

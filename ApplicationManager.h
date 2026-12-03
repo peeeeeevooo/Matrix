@@ -2,9 +2,9 @@
 
 #include "Line.h"
 #include "Explosion.h"
+#include "LinkedList.h"
 
 #include <memory>
-#include <vector>
 
 class ApplicationManager
 {
@@ -25,6 +25,6 @@ private:
     int minRadius;
     int maxRadius;
 
-    std::vector<std::unique_ptr<Line>> lines;
-    std::vector<std::unique_ptr<Explosion>> explosions;
+    LinkedList<std::unique_ptr<Line>> lines;
+    LinkedList<std::unique_ptr<Explosion>> explosions;
 };

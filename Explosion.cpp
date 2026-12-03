@@ -19,9 +19,7 @@ Explosion::Explosion(int centerX, int centerY, int minRadius, int maxRadius,
 bool Explosion::update(int currentTimeMs)
 {
     if (finished || currentTimeMs < nextStageTime)
-    {
         return false;
-    }
 
     erase();
     ++currentRadius;
@@ -34,7 +32,9 @@ bool Explosion::update(int currentTimeMs)
     }
 
     createStage();
-    nextStageTime += 500; 
+
+    stageTimes.addBack(currentTimeMs);
+    nextStageTime = stageTimes.get(stageTimes.size() - 1) + 500;
     return true;
 }
 
@@ -45,8 +45,9 @@ bool Explosion::isFinished() const
 
 void Explosion::draw() const
 {
-    for (const Particle& particle : particles)
+    for (std::size_t index = 0; index < particles.size(); ++index)
     {
+        const Particle& particle = particles.get(index);
         if (particle.x >= 0 && particle.x < consoleWidth &&
             particle.y >= 0 && particle.y < consoleHeight)
         {
@@ -58,8 +59,9 @@ void Explosion::draw() const
 
 void Explosion::erase() const
 {
-    for (const Particle& particle : particles)
+    for (std::size_t index = 0; index < particles.size(); ++index)
     {
+        const Particle& particle = particles.get(index);
         if (particle.x >= 0 && particle.x < consoleWidth &&
             particle.y >= 0 && particle.y < consoleHeight)
         {
@@ -84,6 +86,6 @@ void Explosion::createStage()
 
         char symbol = static_cast<char>(33 + std::rand() % 94);
         CharacterColor color = static_cast<CharacterColor>(std::rand() % 7);
-        particles.emplace_back(particleX, particleY, Character(symbol, color));
+        particles.addBack(Particle(particleX, particleY, Character(symbol, color)));
     }
 }
