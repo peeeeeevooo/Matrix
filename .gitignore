@@ -1,0 +1,29 @@
+# Compiled executable files
+*.exe
+
+# Object files
+*.o
+*.obj
+
+# Debug files
+*.pdb
+*.ilk
+*.idb
+
+# Build directories
+build/
+cmake-build-*/
+
+# Visual Studio files
+.vs/
+Debug/
+Release/
+x64/
+Win32/
+
+# Temporary files
+*.tmp
+*.log
+
+# Editor settings
+.vscode/
