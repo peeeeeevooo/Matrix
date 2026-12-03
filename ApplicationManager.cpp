@@ -92,7 +92,7 @@ void ApplicationManager::generateLines(int secondStart)
     int consoleHeight = Console::getHeight();
     ArrayList<int> startTimes;
 
-    // Сначала формируем временные отметки запуска линий в миллисекундах.
+
     for (int index = 0; index < frequency; ++index)
     {
         int offset = std::rand() % 1000;

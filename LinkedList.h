@@ -6,7 +6,6 @@
 #include <stdexcept>
 #include <utility>
 
-// Самописный односвязный список.
 template <typename T>
 class LinkedList : public List<T>
 {
