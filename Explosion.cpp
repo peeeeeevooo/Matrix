@@ -19,19 +19,17 @@ Explosion::Explosion(int centerX, int centerY, int minRadius, int maxRadius,
 
 bool Explosion::update(int currentTimeMs)
 {
-    // Если взрыв уже закончился или ещё не настало время
-    // следующего этапа, ничего не делаем.
+
     if (finished || currentTimeMs < nextStageTime)
         return false;
 
-    // Стираем предыдущий этап взрыва.
+
     erase();
 
-    // Увеличиваем радиус на единицу.
+
     ++currentRadius;
 
-    // Если достигли выбранного радиуса и вышли за его пределы,
-    // завершаем взрыв.
+
     if (currentRadius > radius)
     {
         finished = true;
@@ -39,10 +37,9 @@ bool Explosion::update(int currentTimeMs)
         return true;
     }
 
-    // Создаём новый этап взрыва.
+   
     createStage();
 
-    // Следующий этап будет через 500 миллисекунд.
     nextStageTime += 500;
 
     return true;
@@ -55,13 +52,12 @@ bool Explosion::isFinished() const
 
 void Explosion::draw() const
 {
-    // Перебираем частицы через индекс,
-    // так как у самописного LinkedList нет итераторов.
+
     for (std::size_t index = 0; index < particles.size(); ++index)
     {
         const Particle& particle = particles.get(index);
 
-        // Проверяем, что координаты находятся внутри консоли.
+  
         if (particle.x >= 0 && particle.x < consoleWidth &&
             particle.y >= 0 && particle.y < consoleHeight)
         {
@@ -73,7 +69,7 @@ void Explosion::draw() const
 
 void Explosion::erase() const
 {
-    // Стираем все частицы предыдущего этапа.
+  
     for (std::size_t index = 0; index < particles.size(); ++index)
     {
         const Particle& particle = particles.get(index);
@@ -88,14 +84,10 @@ void Explosion::erase() const
 
 void Explosion::createStage()
 {
-    // Удаляем частицы предыдущего этапа.
+
     particles.clear();
 
-    // Строим границу ромба.
-    //
-    // currentRadius определяет размер ромба.
-    // Условие abs(x) + abs(y) == currentRadius
-    // оставляет только точки на его границе.
+
 
     for (int y = -currentRadius; y <= currentRadius; ++y)
     {
@@ -103,21 +95,20 @@ void Explosion::createStage()
         {
             if (std::abs(x) + std::abs(y) == currentRadius)
             {
-                // Переводим координаты относительно центра
-                // взрыва в координаты консоли.
+            
                 int particleX = centerX + x;
                 int particleY = centerY + y;
 
-                // Генерируем случайный символ.
+              
                 char symbol = static_cast<char>(
                     33 + std::rand() % 94
                 );
 
-                // Генерируем случайный цвет.
+               
                 CharacterColor color =
                     static_cast<CharacterColor>(std::rand() % 7);
 
-                // Добавляем частицу в самописный LinkedList.
+               
                 particles.addBack(
                     Particle(
                         particleX,
