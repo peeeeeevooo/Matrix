@@ -1,6 +1,6 @@
 #include "Explosion.h"
 #include "Console.h"
-
+#include <cmath>
 #include <cstdlib>
 
 Explosion::Explosion(int centerX, int centerY, int minRadius, int maxRadius,
@@ -68,22 +68,40 @@ void Explosion::erase() const
     }
 }
 
+
 void Explosion::createStage()
 {
+   
     particles.clear();
 
-    const int directions[8][2] = {
-        { 0, -1 }, { 1, -1 }, { 1, 0 }, { 1, 1 },
-        { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }
-    };
 
-    for (const auto& direction : directions)
+    for (int y = -currentRadius; y <= currentRadius; ++y)
     {
-        int particleX = centerX + direction[0] * currentRadius;
-        int particleY = centerY + direction[1] * currentRadius;
+        for (int x = -currentRadius; x <= currentRadius; ++x)
+        {
+    
+            if (std::abs(x) + std::abs(y) == currentRadius)
+            {
+         
+                int particleX = centerX + x;
+                int particleY = centerY + y;
 
-        char symbol = static_cast<char>(33 + std::rand() % 94);
-        CharacterColor color = static_cast<CharacterColor>(std::rand() % 7);
-        particles.emplace_back(particleX, particleY, Character(symbol, color));
+          
+                char symbol = static_cast<char>(
+                    33 + std::rand() % 94
+                );
+
+          
+                CharacterColor color =
+                    static_cast<CharacterColor>(std::rand() % 7);
+
+                particles.emplace_back(
+                    particleX,
+                    particleY,
+                    Character(symbol, color)
+                );
+            }
+        }
     }
 }
+
