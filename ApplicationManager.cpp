@@ -98,7 +98,7 @@ void ApplicationManager::generateLines(int secondStart)
 
         lines.push_back(std::make_unique<Line>(
             length, x, y, epilepsyMode, consoleHeight, speed, startTime));
-    }
+-    }
 }
 
 bool ApplicationManager::isLineFinished(const Line* line) const
