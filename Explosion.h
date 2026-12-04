@@ -1,9 +1,8 @@
+
 #pragma once
 
 #include "Figure.h"
 #include "Character.h"
-#include "ArrayList.h"
-
 #include "LinkedList.h"
 
 class Explosion : public Figure
@@ -39,6 +38,6 @@ private:
     int currentRadius;
     int nextStageTime;
     bool finished;
-    ArrayList<int> stageTimes;
+
     LinkedList<Particle> particles;
 };
